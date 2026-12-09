@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaskFlow · Flask Task Manager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar"><a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">✓</span> TaskFlow</a><span class="environment"><span class="pulse"></span> LOCAL WORKSPACE</span></header>
+    <section class="intro"><p class="eyebrow">YOUR PERSONAL WORKSPACE</p><h1>Make space for<br><span>meaningful work.</span></h1><p class="subhead">A simple place to capture tasks, track progress, and keep moving.</p></section>
+    <section class="stats" aria-label="Task summary"><div class="stat"><span>ALL TASKS</span><strong>{{ counts.all }}</strong></div><div class="stat"><span>IN PROGRESS</span><strong>{{ counts.active }}</strong></div><div class="stat"><span>COMPLETED</span><strong>{{ counts.completed }}</strong></div></section>
+    <section class="panel"><div class="panel-heading"><div><p class="eyebrow">TASK BOARD</p><h2>What needs doing?</h2></div></div>
+      <form class="task-form" method="post" action="{{ url_for('create_task') }}"><label class="sr-only" for="title">Task title</label><input id="title" name="title" maxlength="120" placeholder="e.g. Finish Docker project" required><label class="sr-only" for="description">Description (optional)</label><input id="description" name="description" maxlength="500" placeholder="Add a short note (optional)"><button type="submit">Add task <span>＋</span></button></form>
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}<p class="flash {{ category }}">{{ message }}</p>{% endfor %}{% endif %}{% endwith %}
+      <nav class="filters" aria-label="Filter tasks"><a class="{{ 'selected' if status == 'all' else '' }}" href="{{ url_for('index', status='all') }}">All <span>{{ counts.all }}</span></a><a class="{{ 'selected' if status == 'active' else '' }}" href="{{ url_for('index', status='active') }}">Active <span>{{ counts.active }}</span></a><a class="{{ 'selected' if status == 'completed' else '' }}" href="{{ url_for('index', status='completed') }}">Completed <span>{{ counts.completed }}</span></a></nav>
+      <div class="task-list">{% for task in tasks %}<article class="task {{ 'is-complete' if task.completed else '' }}"><form method="post" action="{{ url_for('toggle_task', task_id=task.id) }}"><button class="check" type="submit" aria-label="{{ 'Mark active' if task.completed else 'Mark complete' }}">{{ '✓' if task.completed else '' }}</button></form><div class="task-copy"><h3>{{ task.title }}</h3>{% if task.description %}<p>{{ task.description }}</p>{% endif %}<small>Added {{ task.created_at }}</small></div><form method="post" action="{{ url_for('delete_task', task_id=task.id) }}" onsubmit="return confirm('Delete this task?')"><button class="delete" type="submit" aria-label="Delete task">×</button></form></article>{% else %}<div class="empty"><div class="empty-icon">✦</div><h3>Nothing on your list yet</h3><p>Add a task above and it will show up here.</p></div>{% endfor %}</div>
+    </section><footer>Built with Flask · SQLite · Docker <span>TaskFlow v1.0</span></footer>
+  </main>
+</body>
+</html>
